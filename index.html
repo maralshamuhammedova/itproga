@@ -22,6 +22,7 @@
     <a class="brand" href="#top" aria-label="itproga.ru — на главную">itproga<span>.</span>ru</a>
     <nav class="site-nav" aria-label="Основная навигация">
       <a href="#workspace">Рабочий стол</a>
+      <a href="#account">Кабинет</a>
       <a href="#method">Методика</a>
       <a href="#sources">Опыт и источники</a>
       <a class="site-nav__ext" href="https://github.com/maralshamuhammedova/itproga" target="_blank" rel="noopener">GitHub ↗</a>
@@ -191,9 +192,55 @@
     </section>
   </section>
 
+  <section id="account" class="section shell" aria-labelledby="account-title">
+    <div class="section__head">
+      <p class="eyebrow">02 / Кабинет и отчёты</p>
+      <h2 id="account-title">Личный кабинет проектного офиса</h2>
+      <p class="section__lead">Войдите по email — и сценарии портфеля будут сохраняться в облачной базе Supabase. Доступ к данным закрыт политиками Row Level Security: каждый пользователь видит только свои сценарии. Отчёт формируется из текущего состояния расчёта.</p>
+    </div>
+    <div class="account-grid">
+      <section class="panel" aria-labelledby="auth-title">
+        <h3 id="auth-title">Вход и облачные сценарии</h3>
+        <form id="authForm" class="auth-form">
+          <label class="field">Email <input id="authEmail" type="email" required autocomplete="username" placeholder="name@example.ru"></label>
+          <label class="field">Пароль <input id="authPassword" type="password" required minlength="6" autocomplete="current-password"></label>
+          <div class="auth-actions">
+            <button class="btn btn--small btn--primary" type="submit">Войти</button>
+            <button class="btn btn--small btn--ghost" type="button" id="authSignupBtn">Зарегистрироваться</button>
+          </div>
+        </form>
+        <div id="authSignedIn" hidden>
+          <p class="auth-who">Вы вошли как <strong id="userEmail"></strong></p>
+          <label class="field">Название сценария <input id="cloudName" type="text" maxlength="80" value="Основной сценарий"></label>
+          <div class="auth-actions">
+            <button class="btn btn--small btn--primary" type="button" id="cloudSaveBtn">Сохранить в облако</button>
+            <button class="btn btn--small btn--ghost" type="button" id="cloudRefreshBtn">Обновить список</button>
+            <button class="btn btn--small btn--ghost" type="button" id="logoutBtn">Выйти</button>
+          </div>
+          <h4 class="auth-sub">Сохранённые сценарии</h4>
+          <ul id="cloudList" class="cloud-list"><li class="cloud-empty">Сценариев пока нет.</li></ul>
+        </div>
+        <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
+        <p class="panel__note">База: Supabase (PostgreSQL), таблицы <code>scenarios</code> и <code>audit_log</code>; вход — Supabase Auth. Публичный ключ встроен в страницу, секретный ключ в браузер не попадает. Пока вы не вошли, расчёт работает локально и сохраняется в браузере.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="report-title">
+        <p class="eyebrow">Отчёты</p>
+        <h3 id="report-title">Протокол портфельного комитета</h3>
+        <p class="panel__note">Сводка по текущему сценарию: параметры, веса, состав портфеля и итоговый приоритет. Печать — в PDF через диалог браузера.</p>
+        <div class="report-actions">
+          <button class="btn btn--small btn--primary" type="button" id="reportPrintBtn">Печать / PDF</button>
+          <button class="btn btn--small btn--ghost" type="button" id="reportHtmlBtn">Скачать HTML</button>
+          <button class="btn btn--small btn--ghost" type="button" id="reportCsvBtn">Скачать CSV</button>
+        </div>
+        <div class="protocol" id="protocol"></div>
+      </section>
+    </div>
+  </section>
+
   <section id="method" class="section shell section--alt" aria-labelledby="method-title">
     <div class="section__head">
-      <p class="eyebrow">02 / Методика</p>
+      <p class="eyebrow">03 / Методика</p>
       <h2 id="method-title">Модель в четырёх формулах</h2>
       <p class="section__lead">Модель статьи «Многокритериальная приоритизация портфеля проектов предприятия микроэлектроники с учётом риска деградации изделий» (Шамухаммедова М. Б., Дворников Д. В., 2026). В системе — та же логика, с проверкой перебором и сценарным анализом.</p>
     </div>
@@ -259,7 +306,7 @@
 
   <section id="sources" class="section shell" aria-labelledby="sources-title">
     <div class="section__head">
-      <p class="eyebrow">03 / Международный опыт</p>
+      <p class="eyebrow">04 / Международный опыт</p>
       <h2 id="sources-title">Стандарты и открытые исходники</h2>
       <p class="section__lead">Модель опирается на практику портфельного управления и открытые проекты. Система — самостоятельная реализация модели магистерской; код открытых проектов не копируется.</p>
     </div>

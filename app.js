@@ -338,6 +338,7 @@
     renderSensitivity(ev);
     renderBars(ev);
     renderMap(ev);
+    renderProtocol(ev);
     return ev;
   }
 
@@ -516,6 +517,217 @@
     $('#projectDialog').addEventListener('click', function (e) {
       if (e.target === this) closeDialog();
     });
+
+    initCloud();
+  }
+
+
+  /* ---------- Supabase: вход, облачные сценарии, отчёты ---------- */
+
+  const SUPABASE_URL = 'https://xeujqqgrfaztikuzoqug.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_I6WSgVRrl48LXAC0mW19mw_CZBsLzUz';
+  const AUTH_KEY = 'itproga.auth.v1';
+  let auth = null;
+  try { auth = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); } catch (e) { auth = null; }
+  let cloudItems = [];
+
+  function authMessage(text, bad) {
+    const el = $('#authMessage');
+    if (!el) return;
+    el.textContent = text || '';
+    el.style.color = bad ? 'var(--warn)' : 'var(--accent)';
+  }
+
+  async function sbFetch(path, opts) {
+    opts = opts || {};
+    const headers = { apikey: SUPABASE_KEY };
+    if (opts.token) headers.Authorization = 'Bearer ' + opts.token;
+    if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
+    const res = await fetch(SUPABASE_URL + path, {
+      method: opts.method || 'GET', headers: headers,
+      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined
+    });
+    const txt = await res.text();
+    let data = null;
+    try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = txt; }
+    if (!res.ok) {
+      const msg = (data && (data.msg || data.message || data.error_description || data.error)) || ('HTTP ' + res.status);
+      const err = new Error(msg); err.status = res.status; throw err;
+    }
+    return data;
+  }
+
+  function saveAuth(s) {
+    auth = s;
+    try { if (s) localStorage.setItem(AUTH_KEY, JSON.stringify(s)); else localStorage.removeItem(AUTH_KEY); } catch (e) {}
+    renderAuth();
+  }
+
+  function renderAuth() {
+    const f = $('#authForm'), si = $('#authSignedIn');
+    if (!f || !si) return;
+    f.hidden = !!auth;
+    si.hidden = !auth;
+    if (auth) $('#userEmail').textContent = (auth.user && auth.user.email) || 'пользователь';
+  }
+
+  async function refreshAuth() {
+    if (!auth || !auth.refresh_token) return false;
+    try {
+      const d = await sbFetch('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: auth.refresh_token } });
+      saveAuth(d); return true;
+    } catch (e) { saveAuth(null); return false; }
+  }
+
+  async function authFetch(path, opts) {
+    opts = opts || {};
+    if (auth && auth.expires_at && (auth.expires_at - 30) * 1000 < Date.now()) await refreshAuth();
+    if (!auth) throw new Error('Требуется вход');
+    try { return await sbFetch(path, Object.assign({}, opts, { token: auth.access_token })); }
+    catch (e) {
+      if (e.status === 401) { await refreshAuth(); return await sbFetch(path, Object.assign({}, opts, { token: auth.access_token })); }
+      throw e;
+    }
+  }
+
+  function renderCloud() {
+    const ul = $('#cloudList');
+    if (!ul) return;
+    if (!cloudItems.length) { ul.innerHTML = '<li class="cloud-empty">Сценариев пока нет.</li>'; return; }
+    ul.innerHTML = cloudItems.map(function (it) {
+      const when = new Date(it.updated_at).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      return '<li><button class="cloud-load" type="button" data-load="' + esc(it.id) + '">' + esc(it.name || 'Сценарий') + '</button>' +
+        '<span class="cloud-date">' + when + '</span>' +
+        '<button class="cloud-del" type="button" data-del="' + esc(it.id) + '" aria-label="Удалить сценарий">×</button></li>';
+    }).join('');
+  }
+
+  async function loadCloud() {
+    if (!auth) return;
+    try {
+      cloudItems = await authFetch('/rest/v1/scenarios?select=id,name,state,updated_at&order=updated_at.desc&limit=50');
+      renderCloud();
+    } catch (e) { authMessage('Облако: ' + e.message, true); }
+  }
+
+  async function saveCloud() {
+    if (!auth) return;
+    const name = ($('#cloudName').value || '').trim() || 'Сценарий';
+    const btn = $('#cloudSaveBtn'); btn.disabled = true;
+    try {
+      await authFetch('/rest/v1/scenarios', { method: 'POST', body: { name: name, state: state } });
+      try { await authFetch('/rest/v1/audit_log', { method: 'POST', body: { action: 'scenario_save', detail: { name: name } } }); } catch (e) {}
+      await loadCloud();
+      authMessage('Сценарий «' + name + '» сохранён в облако');
+    } catch (e) { authMessage('Не удалось сохранить: ' + e.message, true); }
+    finally { btn.disabled = false; }
+  }
+
+  function protocolHTML(ev) {
+    const chosen = ev.scored.filter(function (p) { return ev.chosen.has(p.code); }).sort(function (a, b) { return b.E - a.E; });
+    const rows = chosen.map(function (p) {
+      return '<tr><td>' + esc(p.code) + '</td><td>' + fmt(p.v, 0) + '</td><td>' + fmt(p.t, 0) + '</td><td>' + fmt(p.r, 0) +
+        '</td><td>' + fmt(p.p, 2) + '</td><td>' + fmt(p.l, 2) + '</td><td>' + fmt(p.trl, 0) + '</td><td>' + fmt(p.S, 3) + '</td><td><strong>' + fmt(p.E, 3) + '</strong></td></tr>';
+    }).join('');
+    const rule = state.method === 'exact' ? 'точный отбор (0/1 knapsack)' : 'жадное правило по E';
+    return '<h4>Протокол портфельного комитета</h4>' +
+      '<p class="protocol__date">' + new Date().toLocaleDateString('ru-RU') + ' · itproga.ru · демонстрационный набор из ' + state.projects.length + ' проектов</p>' +
+      '<p><strong>Параметры:</strong> бюджет ' + fmt(state.budget, 0) + ' чел.-мес.; порог ценности V ≥ ' + fmt(state.vmin, 0) + '; правило — ' + rule + '.</p>' +
+      '<p><strong>Веса:</strong> ' + ev.w.map(function (x) { return fmt(x, 2); }).join(' / ') + ' (K1–K5).</p>' +
+      '<table><thead><tr><th>Проект</th><th>V</th><th>T</th><th>R</th><th>p</th><th>L</th><th>TRL</th><th>S</th><th>E</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<p class="protocol__sum">Отобрано ' + chosen.length + ' из ' + state.projects.length + ' · ΣE = ' + fmt(ev.sumE, 3) + ' · ΣR = ' + fmt(ev.used, 0) +
+      ' · остаток ' + fmt(Math.max(0, state.budget - ev.used), 0) + ' чел.-мес. · оптимум перебора ' + fmt(ev.exactValue, 3) + '</p>' +
+      '<p><strong>Вывод:</strong> портфель сформирован по правилу статьи; значения S и E пересчитаны по текущим весам. Полный перебор подтверждает ' +
+      (Math.abs(ev.greedyValue - ev.exactValue) < 1e-9 ? 'совпадение жадного отбора с оптимумом.' : 'расхождение жадного отбора с оптимумом — используйте точный отбор.') + '</p>' +
+      '<p>Председатель портфельного комитета ____________________ / ____________________</p>';
+  }
+
+  function reportDocument(ev) {
+    return '<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Протокол портфельного комитета — itproga.ru</title>' +
+      '<style>body{font:13px/1.5 Georgia,serif;max-width:900px;margin:24px auto;color:#1c2733}h4{font-size:22px;margin:0 0 6px}table{border-collapse:collapse;width:100%;margin:10px 0}th,td{border-bottom:1px solid #ccc;padding:4px 6px;text-align:right;font-size:11px}th:first-child,td:first-child{text-align:left}.protocol__date,.protocol__sum{font-family:monospace;font-size:11px;color:#555}</style></head><body>' +
+      protocolHTML(ev) + '</body></html>';
+  }
+
+  function downloadFile(name, content, mime) {
+    const blob = new Blob([content], { type: mime || 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+
+  function csvReport(ev) {
+    const order = ev.scored.slice().sort(function (a, b) { return b.E - a.E || a.code.localeCompare(b.code, 'ru'); });
+    const lines = ['Ранг;Проект;V;T;R;p;L;TRL;S;E;Статус'];
+    order.forEach(function (p) {
+      const st = ev.chosen.has(p.code) ? 'в портфеле' : (p.v < state.vmin ? 'отсеян' : 'резерв');
+      lines.push([p.rankE, p.code, p.v, p.t, p.r, p.p.toFixed(2).replace('.', ','), p.l.toFixed(2).replace('.', ','), p.trl, p.S.toFixed(3).replace('.', ','), p.E.toFixed(3).replace('.', ','), st].join(';'));
+    });
+    return '\ufeff' + lines.join('\r\n');
+  }
+
+  function renderProtocol(ev) {
+    const el = $('#protocol'); if (!el) return;
+    el.innerHTML = protocolHTML(ev);
+  }
+
+  function initCloud() {
+    renderAuth(); renderCloud();
+    $('#authForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const email = $('#authEmail').value.trim(), password = $('#authPassword').value;
+      authMessage('Вход…');
+      try {
+        const d = await sbFetch('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: email, password: password } });
+        saveAuth(d);
+        authMessage('Вход выполнен');
+        await loadCloud();
+      } catch (err) { authMessage('Не удалось войти: ' + err.message, true); }
+    });
+    $('#authSignupBtn').addEventListener('click', async function () {
+      const email = $('#authEmail').value.trim(), password = $('#authPassword').value;
+      if (!email || password.length < 6) { authMessage('Укажите email и пароль (не короче 6 символов)', true); return; }
+      authMessage('Регистрация…');
+      try {
+        const d = await sbFetch('/auth/v1/signup', { method: 'POST', body: { email: email, password: password } });
+        if (d && d.access_token) { saveAuth(d); await loadCloud(); authMessage('Аккаунт создан, вход выполнен'); }
+        else authMessage('Аккаунт создан. Проверьте почту и перейдите по ссылке подтверждения, затем войдите.');
+      } catch (err) { authMessage('Не удалось зарегистрироваться: ' + err.message, true); }
+    });
+    $('#logoutBtn').addEventListener('click', async function () {
+      try { if (auth) await authFetch('/auth/v1/logout', { method: 'POST' }); } catch (e) {}
+      saveAuth(null); cloudItems = []; renderCloud(); authMessage('Вы вышли из кабинета');
+    });
+    $('#cloudSaveBtn').addEventListener('click', saveCloud);
+    $('#cloudRefreshBtn').addEventListener('click', loadCloud);
+    $('#cloudList').addEventListener('click', async function (e) {
+      const loadB = e.target.closest('[data-load]');
+      const delB = e.target.closest('[data-del]');
+      if (loadB) {
+        const it = cloudItems.find(function (x) { return x.id === loadB.getAttribute('data-load'); });
+        if (it && it.state) {
+          state = it.state; syncControls(); renderAll();
+          saveState('загружен облачный сценарий «' + (it.name || '') + '»');
+          authMessage('Загружен сценарий «' + (it.name || '') + '»');
+          const ws = document.getElementById('workspace'); if (ws) ws.scrollIntoView({ behavior: 'smooth' });
+        }
+      } else if (delB) {
+        if (!window.confirm('Удалить этот сценарий из облака?')) return;
+        try {
+          await authFetch('/rest/v1/scenarios?id=eq.' + encodeURIComponent(delB.getAttribute('data-del')), { method: 'DELETE' });
+          await loadCloud(); authMessage('Сценарий удалён');
+        } catch (err) { authMessage('Не удалось удалить: ' + err.message, true); }
+      }
+    });
+    $('#reportPrintBtn').addEventListener('click', function () {
+      const w = window.open('', '_blank');
+      if (!w) { window.alert('Разрешите всплывающие окна для печати'); return; }
+      w.document.write(reportDocument(evaluate(state))); w.document.close(); w.focus();
+      setTimeout(function () { w.print(); }, 300);
+    });
+    $('#reportHtmlBtn').addEventListener('click', function () { downloadFile('Протокол_портфельного_комитета_' + new Date().toISOString().slice(0, 10) + '.html', reportDocument(evaluate(state)), 'text/html;charset=utf-8'); });
+    $('#reportCsvBtn').addEventListener('click', function () { downloadFile('itproga-портфель-' + new Date().toISOString().slice(0, 10) + '.csv', csvReport(evaluate(state)), 'text/csv;charset=utf-8'); });
+    if (auth) loadCloud();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

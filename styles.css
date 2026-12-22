@@ -342,3 +342,31 @@ dialog h2 { font-family: var(--serif); font-size: 28px; font-weight: 500; margin
   .section, .hero { padding-top: 10px; padding-bottom: 10px; }
   .panel, .method-card { break-inside: avoid; }
 }
+
+/* ---------- account, cloud, protocol ---------- */
+
+.account-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.auth-form { display: flex; flex-direction: column; gap: 10px; }
+.auth-form .field { width: 100%; }
+.auth-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.auth-who { font-size: 13px; margin: 0 0 10px; }
+.auth-sub { font-size: 14px; margin: 16px 0 6px; letter-spacing: 0; }
+.auth-message { font-size: 12.5px; color: var(--accent); min-height: 18px; margin: 8px 0 0; }
+.cloud-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 2px; }
+.cloud-list li { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line-soft); padding: 5px 0; font-size: 12.5px; }
+.cloud-list .cloud-load { border: 0; background: none; padding: 0; cursor: pointer; text-align: left; font: 600 12.5px var(--sans); color: var(--accent); text-decoration: underline dotted; text-underline-offset: 3px; flex: 1; }
+.cloud-list .cloud-date { color: var(--muted); font-size: 11px; white-space: nowrap; }
+.cloud-list .cloud-del { border: 0; background: none; padding: 0 2px; cursor: pointer; color: var(--muted); font-size: 14px; }
+.cloud-list .cloud-del:hover { color: var(--warn); }
+.cloud-empty { color: var(--muted); }
+.report-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.protocol { margin-top: 14px; border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 16px; font-size: 12px; }
+.protocol h4 { margin: 0 0 4px; font: 500 18px/1.2 var(--serif); letter-spacing: 0; }
+.protocol .protocol__date { color: var(--muted); font: 11px var(--mono); margin: 0 0 10px; }
+.protocol p { margin: 0 0 8px; }
+.protocol table { font-size: 11px; }
+.protocol th, .protocol td { padding: 3px 5px; border-bottom: 1px solid var(--line-soft); text-align: right; }
+.protocol th:nth-child(2), .protocol td:nth-child(2) { text-align: left; }
+.protocol thead th { font: 600 10px var(--mono); color: var(--muted); }
+.protocol .protocol__sum { margin-top: 8px; font: 12px var(--mono); }
+@media (max-width: 1000px) { .account-grid { grid-template-columns: 1fr; } }
