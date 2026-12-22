@@ -345,7 +345,7 @@ dialog h2 { font-family: var(--serif); font-size: 28px; font-weight: 500; margin
 
 /* ---------- account, cloud, protocol ---------- */
 
-.account-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.account-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 .auth-form { display: flex; flex-direction: column; gap: 10px; }
 .auth-form .field { width: 100%; }
 .auth-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
@@ -369,4 +369,4 @@ dialog h2 { font-family: var(--serif); font-size: 28px; font-weight: 500; margin
 .protocol th:nth-child(2), .protocol td:nth-child(2) { text-align: left; }
 .protocol thead th { font: 600 10px var(--mono); color: var(--muted); }
 .protocol .protocol__sum { margin-top: 8px; font: 12px var(--mono); }
-@media (max-width: 1000px) { .account-grid { grid-template-columns: 1fr; } }
+@media (max-width: 1000px) { .account-grid { grid-template-columns: minmax(0, 1fr); } }

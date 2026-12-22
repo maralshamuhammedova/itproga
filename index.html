@@ -40,18 +40,30 @@
     <div class="hero__top">
       <div class="hero__copy">
         <p class="eyebrow">Магистерское исследование · НИТУ МИСиС · 38.04.05 «Бизнес-информатика»</p>
-        <h1 id="hero-title">Портфель проектов<br>предприятия микроэлектроники</h1>
+        <h1 id="hero-title">Портфель проектов<br>предприятия микро&shy;электроники</h1>
         <p class="hero__lead">Информационная система многокритериальной приоритизации с раздельным учётом <strong>вероятности</strong> деградации изделия и <strong>тяжести</strong> её последствий. От критериев — к приоритету, от приоритета — к портфелю при ограниченном бюджете.</p>
         <div class="hero__actions">
           <a class="btn btn--primary" href="#workspace">Открыть рабочий стол</a>
           <a class="btn btn--ghost" href="#method">Как считается модель</a>
         </div>
       </div>
-      <div class="hero__stage" id="heroStage">
-        <canvas id="lattice3d" aria-hidden="true"></canvas>
-        <ul class="hero__hud" aria-hidden="true"><li>12 узлов</li><li>E = S·(1−L)</li><li>CR 0,001</li></ul>
-        <p class="hero__hint">Кристаллическая решётка портфеля · потяните, чтобы вращать</p>
-      </div>
+      <figure class="hero__stage" id="heroStage">
+        <div class="hero__viewport">
+          <canvas id="lattice3d" aria-hidden="true"></canvas>
+          <ul class="stage-legend" aria-hidden="true">
+            <li><i class="legend-dot legend-dot--in"></i>в портфеле <b data-gl-count="in">5</b></li>
+            <li><i class="legend-dot legend-dot--reserve"></i>резерв <b data-gl-count="reserve">6</b></li>
+            <li><i class="legend-dot legend-dot--out"></i>отсеян <b data-gl-count="out">1</b></li>
+          </ul>
+          <div class="node-labels" id="heroLabels" aria-hidden="true"></div>
+          <div class="stage-fallback" data-gl-fallback hidden>3D-сцена недоступна в этом браузере. Расчёт, таблица и карта риска работают ниже.</div>
+        </div>
+        <figcaption class="hero__caption">
+          <span class="hero__hint">Верхний слой — лидеры по E · вращайте сцену · наведите на кристалл</span>
+          <span class="hero__readout" id="heroReadout">E = S·(1 − L)</span>
+        </figcaption>
+        <p class="sr-only">Интерактивная 3D-решётка портфеля из 12 кристаллов. Бирюзовые проекты вошли в портфель, янтарные — в резерве, серо-синие отсеяны порогом ценности. Верхний слой — проекты с наибольшим приоритетом E; размер кристалла — ресурсы R. Данные совпадают с таблицей ниже.</p>
+      </figure>
     </div>
     <dl class="hero__facts" aria-label="Параметры демонстрационного расчёта">
       <div><dt>Проектов в реестре</dt><dd>12</dd></div>
@@ -208,24 +220,44 @@
     <section class="panel panel--lab" aria-labelledby="lab-title">
       <p class="eyebrow">3D-лаборатория</p>
       <h3 id="lab-title">Куб риска: p → L → E</h3>
-      <p class="panel__note">Каждый шар — проект. По оси X — вероятность деградации p, по оси Y — тяжесть последствий L, по оси Z — итоговый приоритет E. Цвет — вхождение в портфель, размер — ресурсы R. Потяните сцену — она вращается; наведите курсор на шар — появится карточка проекта.</p>
+      <p class="panel__note">Каждый шар — проект. По оси X — вероятность деградации p, по оси Y — тяжесть последствий L, по оси Z — итоговый приоритет E. Цвет — статус проекта, размер — ресурсы R. Наведите курсор или коснитесь шара — карточка проекта обновится справа. Потяните сцену, чтобы вращать; колесо мыши — масштаб.</p>
       <div class="lab-grid">
-        <div class="lab-stage"><canvas id="riskCube" aria-hidden="true"></canvas></div>
-        <div class="lab-side">
-          <ul class="lab-legend">
-            <li><span class="lab-swatch lab-swatch--in"></span>в портфеле</li>
-            <li><span class="lab-swatch lab-swatch--out"></span>резерв / отсеян</li>
-            <li><b>Орбита</b> — угол обзора; <b>размер</b> — ресурсы R.</li>
-            <li>Оси: <b>p</b> — вероятность, <b>L</b> — тяжесть, <b>E</b> — приоритет.</li>
+        <div class="lab-stage">
+          <canvas id="riskCube" aria-hidden="true"></canvas>
+          <div class="stage-fallback" data-gl-fallback hidden>3D-куб недоступен в этом браузере. Риск-карта и таблица проектов выше содержат те же данные.</div>
+        </div>
+        <aside class="lab-side" aria-label="Легенда и карточка проекта">
+          <ul class="stage-legend stage-legend--lab" aria-label="Статусы проектов">
+            <li><i class="legend-dot legend-dot--in"></i>в портфеле <b data-gl-count="in">5</b></li>
+            <li><i class="legend-dot legend-dot--reserve"></i>резерв <b data-gl-count="reserve">6</b></li>
+            <li><i class="legend-dot legend-dot--out"></i>отсеян <b data-gl-count="out">1</b></li>
           </ul>
+          <p class="lab-domains">Оси куба: <span><b>p</b> 0–<span data-gl-domain="p">0,50</span></span> <span><b>L</b> 0–<span data-gl-domain="L">0,60</span></span> <span><b>E</b> 0–<span data-gl-domain="E">0,75</span></span></p>
+          <div class="lab-inspector" id="labInspector" aria-live="polite" aria-atomic="true">
+            <div class="lab-inspector__head">
+              <span class="lab-inspector__label">Проект</span>
+              <span class="lab-inspector__rank" id="inspRank">ранг по E</span>
+            </div>
+            <div class="lab-inspector__title">
+              <strong id="inspCode">П3</strong>
+              <span class="lab-status" id="inspStatus" data-status="in">в портфеле</span>
+            </div>
+            <dl class="lab-metrics">
+              <div class="lab-metric--key"><dt>E · приоритет</dt><dd id="inspE">0,724</dd></div>
+              <div><dt>S · оценка</dt><dd id="inspS">0,805</dd></div>
+              <div><dt>p · вероятность</dt><dd id="inspP">0,05</dd></div>
+              <div><dt>L · тяжесть</dt><dd id="inspL">0,10</dd></div>
+              <div><dt>R · чел.-мес.</dt><dd id="inspR">35</dd></div>
+              <div><dt>TRL · готовность</dt><dd id="inspTRL">9</dd></div>
+            </dl>
+          </div>
           <div class="lab-controls" id="labControls">
             <button class="btn btn--small btn--ghost" type="button" id="cubeResetBtn">Сброс вида</button>
             <button class="btn btn--small btn--ghost" type="button" id="cubeAutoBtn" aria-pressed="true">Автовращение: вкл</button>
           </div>
           <p class="lab-portfolio" id="labPortfolio"></p>
-          <p class="lab-engine">WebGL · Three.js r160 · OrbitControls</p>
-        </div>
-        <div class="cube-tip" id="cubeTip" hidden></div>
+          <p class="lab-engine">WebGL · Three.js r160 · PBR-материалы</p>
+        </aside>
       </div>
     </section>
 
