@@ -271,7 +271,7 @@
     });
   }
 
-  function init() { initLattice(); initRiskCube(); initTilt(); }
+  function init() { initTilt(); /* 3D-сцены — в fx3d.js (WebGL/Three.js); 2D-функции оставлены как резервный код */ }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();

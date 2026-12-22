@@ -334,6 +334,8 @@
     const ev = evaluate(state);
     window.itprogaLast = { scored: ev.scored.map(function (p) { return { code: p.code, v: p.v, t: p.t, r: p.r, p: p.p, l: p.l, trl: p.trl, S: p.S, E: p.E }; }), chosen: Array.from(ev.chosen), vmin: state.vmin };
     try { window.dispatchEvent(new CustomEvent('itproga:rendered')); } catch (e) {}
+    const labPortfolio = document.getElementById('labPortfolio');
+    if (labPortfolio) labPortfolio.textContent = 'В портфеле: ' + Array.from(ev.chosen).join(' · ');
     renderWeights(ev);
     renderKpis(ev);
     renderTable(ev);

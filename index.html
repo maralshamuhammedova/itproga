@@ -9,12 +9,14 @@
   <meta property="og:title" content="Портфель проектов микроэлектроники — itproga.ru">
   <meta property="og:description" content="Многокритериальная оценка, риск-поправка E = S·(1−L), стратегический фильтр и отбор портфеля при ограничении ресурсов.">
   <meta property="og:url" content="https://itproga.ru/">
-  <meta name="theme-color" content="#0d6b62">
+  <meta name="theme-color" content="#05101a">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="fx.css">
   <script src="app.js" defer></script>
   <script src="fx.js" defer></script>
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+  <script type="module" src="fx3d.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#workspace">К рабочему столу</a>
@@ -206,15 +208,24 @@
     <section class="panel panel--lab" aria-labelledby="lab-title">
       <p class="eyebrow">3D-лаборатория</p>
       <h3 id="lab-title">Куб риска: p → L → E</h3>
-      <p class="panel__note">Каждый шар — проект. По оси X — вероятность деградации p, по оси Y — тяжесть последствий L, по оси Z — итоговый приоритет E. Цвет — вхождение в портфель, размер — ресурсы R. Потяните сцену — она вращается.</p>
+      <p class="panel__note">Каждый шар — проект. По оси X — вероятность деградации p, по оси Y — тяжесть последствий L, по оси Z — итоговый приоритет E. Цвет — вхождение в портфель, размер — ресурсы R. Потяните сцену — она вращается; наведите курсор на шар — появится карточка проекта.</p>
       <div class="lab-grid">
         <div class="lab-stage"><canvas id="riskCube" aria-hidden="true"></canvas></div>
-        <ul class="lab-legend">
-          <li><span class="lab-swatch lab-swatch--in"></span>в портфеле</li>
-          <li><span class="lab-swatch lab-swatch--out"></span>резерв / отсеян</li>
-          <li><b>Орбита</b> — угол обзора; <b>размер</b> — ресурсы R.</li>
-          <li>Оси: <b>p</b> — вероятность, <b>L</b> — тяжесть, <b>E</b> — приоритет.</li>
-        </ul>
+        <div class="lab-side">
+          <ul class="lab-legend">
+            <li><span class="lab-swatch lab-swatch--in"></span>в портфеле</li>
+            <li><span class="lab-swatch lab-swatch--out"></span>резерв / отсеян</li>
+            <li><b>Орбита</b> — угол обзора; <b>размер</b> — ресурсы R.</li>
+            <li>Оси: <b>p</b> — вероятность, <b>L</b> — тяжесть, <b>E</b> — приоритет.</li>
+          </ul>
+          <div class="lab-controls" id="labControls">
+            <button class="btn btn--small btn--ghost" type="button" id="cubeResetBtn">Сброс вида</button>
+            <button class="btn btn--small btn--ghost" type="button" id="cubeAutoBtn" aria-pressed="true">Автовращение: вкл</button>
+          </div>
+          <p class="lab-portfolio" id="labPortfolio"></p>
+          <p class="lab-engine">WebGL · Three.js r160 · OrbitControls</p>
+        </div>
+        <div class="cube-tip" id="cubeTip" hidden></div>
       </div>
     </section>
 
