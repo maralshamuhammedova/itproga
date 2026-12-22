@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Портфель проектов микроэлектроники — itproga.ru</title>
+  <meta name="description" content="Информационная система многокритериальной приоритизации портфеля проектов предприятия микроэлектроники с учётом вероятности и тяжести деградации изделий.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Портфель проектов микроэлектроники — itproga.ru">
+  <meta property="og:description" content="Многокритериальная оценка, риск-поправка E = S·(1−L), стратегический фильтр и отбор портфеля при ограничении ресурсов.">
+  <meta property="og:url" content="https://itproga.ru/">
+  <meta name="theme-color" content="#0d6b62">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#workspace">К рабочему столу</a>
+
+<header class="site-header">
+  <div class="shell site-header__inner">
+    <a class="brand" href="#top" aria-label="itproga.ru — на главную">itproga<span>.</span>ru</a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <a href="#workspace">Рабочий стол</a>
+      <a href="#method">Методика</a>
+      <a href="#sources">Опыт и источники</a>
+      <a class="site-nav__ext" href="https://github.com/maralshamuhammedova/itproga" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero shell" aria-labelledby="hero-title">
+    <p class="eyebrow">Магистерское исследование · НИТУ МИСиС · 38.04.05 «Бизнес-информатика»</p>
+    <h1 id="hero-title">Портфель проектов<br>предприятия микроэлектроники</h1>
+    <p class="hero__lead">Информационная система многокритериальной приоритизации с раздельным учётом <strong>вероятности</strong> деградации изделия и <strong>тяжести</strong> её последствий. От критериев — к приоритету, от приоритета — к портфелю при ограниченном бюджете.</p>
+    <div class="hero__actions">
+      <a class="btn btn--primary" href="#workspace">Открыть рабочий стол</a>
+      <a class="btn btn--ghost" href="#method">Как считается модель</a>
+    </div>
+    <dl class="hero__facts" aria-label="Параметры демонстрационного расчёта">
+      <div><dt>Проектов в портфеле</dt><dd>12</dd></div>
+      <div><dt>Критериев оценки</dt><dd>5</dd></div>
+      <div><dt>Бюджет портфеля</dt><dd>260 <small>чел.-мес.</small></dd></div>
+      <div><dt>Согласованность AHP</dt><dd>CR 0,001</dd></div>
+    </dl>
+  </section>
+
+  <section class="shell band" aria-label="Как устроена система">
+    <p class="eyebrow">Лестница расчёта</p>
+    <ol class="pipeline">
+      <li><span class="pipeline__n">01</span><h3>Реестр проектов</h3><p>Ценность V, срок T, ресурсы R, вероятность p, тяжесть L, TRL.</p></li>
+      <li><span class="pipeline__n">02</span><h3>Нормировка</h3><p>x<sub>1</sub>=V/10, x<sub>4</sub>=1−p, x<sub>5</sub>=TRL/9; срок и ресурсы — обратной шкалой.</p></li>
+      <li><span class="pipeline__n">03</span><h3>Взвешенная свёртка</h3><p>S = Σ w<sub>k</sub>x<sub>k</sub> — привлекательность проекта до учёта тяжести.</p></li>
+      <li><span class="pipeline__n">04</span><h3>Риск-поправка</h3><p>E = S·(1−L) — приоритет с учётом цены возможной ошибки.</p></li>
+      <li><span class="pipeline__n">05</span><h3>Стратегический фильтр</h3><p>Проекты с ценностью ниже V<sub>min</sub> в отборе не участвуют.</p></li>
+      <li><span class="pipeline__n">06</span><h3>Отбор портфеля</h3><p>Жадное правило в порядке E или точное решение задачи о ранце.</p></li>
+    </ol>
+  </section>
+
+  <section id="workspace" class="section shell" aria-labelledby="workspace-title">
+    <div class="section__head">
+      <p class="eyebrow">01 / Рабочий стол</p>
+      <h2 id="workspace-title">Расчёт портфеля</h2>
+      <p class="section__lead">Меняйте бюджет, порог ценности и веса — таблица, портфель и чувствительность пересчитываются сразу. Исходное состояние — условный портфель из статьи (12 проектов, таблица 4).</p>
+    </div>
+
+    <div class="controls" role="group" aria-label="Параметры расчёта">
+      <label class="field field--budget">Бюджет, чел.-мес.
+        <input id="budgetInput" type="number" min="0" max="600" step="5" inputmode="numeric">
+      </label>
+      <label class="field">Порог ценности V<sub>min</sub>
+        <input id="vminInput" type="number" min="0" max="10" step="1" inputmode="numeric">
+      </label>
+      <label class="field">Правило отбора
+        <select id="methodSelect">
+          <option value="greedy">Жадное (порядок E)</option>
+          <option value="exact">Точное (задача о ранце)</option>
+        </select>
+      </label>
+      <div class="controls__buttons">
+        <button class="btn btn--small" type="button" id="addProjectBtn">+ Проект</button>
+        <button class="btn btn--small btn--ghost" type="button" id="exportBtn">Экспорт JSON</button>
+        <button class="btn btn--small btn--ghost" type="button" id="importBtn">Импорт</button>
+        <input id="importFile" type="file" accept=".json,application/json" hidden>
+        <button class="btn btn--small btn--ghost" type="button" id="resetBtn">Сброс к статье</button>
+      </div>
+    </div>
+    <p class="savestate" id="saveState" role="status" aria-live="polite">Демонстрационные данные статьи</p>
+
+    <div class="kpis" id="kpis" aria-live="polite"></div>
+
+    <div class="work-grid">
+      <section class="panel panel--table" aria-labelledby="table-title">
+        <div class="panel__head">
+          <div>
+            <p class="eyebrow">Реестр и приоритеты</p>
+            <h3 id="table-title">Проекты, отсортированные по E</h3>
+          </div>
+          <div class="legend" aria-hidden="true">
+            <span><i class="dot dot--in"></i>в портфеле</span>
+            <span><i class="dot dot--reserve"></i>резерв</span>
+            <span><i class="dot dot--out"></i>отсеян</span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="projects" id="projectsTable">
+            <caption class="sr-only">Реестр проектов: исходные критерии, оценки S и E, статус отбора</caption>
+            <thead>
+              <tr>
+                <th scope="col" title="Ранг по итоговому приоритету E">№</th>
+                <th scope="col">Проект</th>
+                <th scope="col" title="Стратегическая ценность, 1–10">V</th>
+                <th scope="col" title="Срок до результата, месяцев">T</th>
+                <th scope="col" title="Потребность в ресурсах, чел.-мес.">R</th>
+                <th scope="col" title="Вероятность деградации, доля от 1">p</th>
+                <th scope="col" title="Тяжесть последствий, доля бюджета">L</th>
+                <th scope="col" title="Технологическая готовность, 1–9">TRL</th>
+                <th scope="col" title="Интегральная оценка S = Σwx">S</th>
+                <th scope="col" title="Итоговый приоритет E = S·(1−L)">E</th>
+                <th scope="col">Статус</th>
+              </tr>
+            </thead>
+            <tbody id="projectRows"></tbody>
+            <tfoot><tr id="projectsFoot"></tr></tfoot>
+          </table>
+        </div>
+        <p class="panel__note">Чтобы поправить оценки, нажмите на код проекта в строке. Сумма E отобранных — в карточках выше.</p>
+      </section>
+
+      <aside class="panel panel--weights" aria-labelledby="weights-title">
+        <p class="eyebrow">Веса критериев</p>
+        <h3 id="weights-title">Стратегия предприятия</h3>
+        <p class="panel__note">Веса из матрицы парных сравнений Саати (λ<sub>max</sub> = 5,003; CR = 0,001). В расчёте веса нормируются к единице.</p>
+        <div class="weights" id="weightsList">
+          <label class="weight">
+            <span class="weight__name"><b>K1</b> Стратегическая ценность</span>
+            <span class="weight__line"><input type="range" id="w-v" min="0" max="50" step="1" value="32"><output for="w-v" id="w-v-out">32 %</output></span>
+          </label>
+          <label class="weight">
+            <span class="weight__name"><b>K2</b> Срок до результата</span>
+            <span class="weight__line"><input type="range" id="w-t" min="0" max="50" step="1" value="15"><output for="w-t" id="w-t-out">15 %</output></span>
+          </label>
+          <label class="weight">
+            <span class="weight__name"><b>K3</b> Потребность в ресурсах</span>
+            <span class="weight__line"><input type="range" id="w-r" min="0" max="50" step="1" value="15"><output for="w-r" id="w-r-out">15 %</output></span>
+          </label>
+          <label class="weight">
+            <span class="weight__name"><b>K4</b> Вероятность деградации (1−p)</span>
+            <span class="weight__line"><input type="range" id="w-p" min="0" max="50" step="1" value="25"><output for="w-p" id="w-p-out">25 %</output></span>
+          </label>
+          <label class="weight">
+            <span class="weight__name"><b>K5</b> Технологическая готовность</span>
+            <span class="weight__line"><input type="range" id="w-trl" min="0" max="50" step="1" value="13"><output for="w-trl" id="w-trl-out">13 %</output></span>
+          </label>
+        </div>
+        <p class="weights__sum" id="weightsSum"></p>
+        <button class="btn btn--small btn--ghost" type="button" id="normalizeBtn">Нормировать веса</button>
+      </aside>
+    </div>
+
+    <div class="work-grid work-grid--lower">
+      <section class="panel" aria-labelledby="sens-title">
+        <p class="eyebrow">Проверка устойчивости</p>
+        <h3 id="sens-title">Чувствительность к весам ±20 %</h3>
+        <p class="panel__note">Каждый сценарий: вес критерия меняется на ±20 %, остальные перенормируются. Показаны первые три места по E.</p>
+        <div class="table-wrap">
+          <table class="sens">
+            <thead><tr><th scope="col">Сценарий</th><th scope="col">Топ-3 по E</th><th scope="col">Сдвиг относительно базы</th></tr></thead>
+            <tbody id="sensitivityBody"></tbody>
+          </table>
+        </div>
+        <p class="panel__note" id="sensitivityNote"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="compare-title">
+        <p class="eyebrow">С чем сравнить</p>
+        <h3 id="compare-title">Ценность, S и E</h3>
+        <div id="rankingBars" class="bars" aria-label="Топ проектов по итоговому приоритету"></div>
+        <p class="panel__note" id="comparisonNote"></p>
+        <p class="panel__note">Ранговая корреляция Спирмена считается по связанным рангам и пересчитывается при каждом изменении данных.</p>
+      </section>
+    </div>
+
+    <section class="panel panel--map" aria-labelledby="map-title">
+      <p class="eyebrow">Портфельная карта</p>
+      <h3 id="map-title">Риск деградации: вероятность × тяжесть</h3>
+      <p class="panel__note">Горизонталь — вероятность деградации p, вертикаль — тяжесть последствий L. Размер круга — потребность в ресурсах R. Зелёные — проекты в портфеле.</p>
+      <div class="risk-map" id="riskMap" role="img" aria-label="Диаграмма рассеяния проектов по вероятности и тяжести деградации"></div>
+    </section>
+  </section>
+
+  <section id="method" class="section shell section--alt" aria-labelledby="method-title">
+    <div class="section__head">
+      <p class="eyebrow">02 / Методика</p>
+      <h2 id="method-title">Модель в четырёх формулах</h2>
+      <p class="section__lead">Модель статьи «Многокритериальная приоритизация портфеля проектов предприятия микроэлектроники с учётом риска деградации изделий» (Шамухаммедова М. Б., Дворников Д. В., 2026). В системе — та же логика, с проверкой перебором и сценарным анализом.</p>
+    </div>
+
+    <div class="method-grid">
+      <article class="method-card">
+        <span class="method-card__n">1</span>
+        <h3>Критерии и шкалы</h3>
+        <p>Пять критериев, доступных проектному офису: ценность V (1–10), срок T (мес.), ресурсы R (чел.-мес.), вероятность деградации p (0–1), готовность TRL (1–9). Тяжесть последствий L задаётся отдельно, в долях бюджета проекта.</p>
+        <p class="formula">x₁ = V/10 · x₄ = 1−p · x₅ = TRL/9</p>
+        <p class="formula">x₂ = 1 − (T−6)/(36−6) · x₃ = 1 − (R−20)/(110−20)</p>
+      </article>
+      <article class="method-card">
+        <span class="method-card__n">2</span>
+        <h3>Взвешенная свёртка</h3>
+        <p>Веса получены методом анализа иерархий: λ<sub>max</sub> = 5,003, индекс согласованности 0,001, отношение согласованности CR = 0,001 при пороге 0,10.</p>
+        <p class="formula">S = 0,32x₁ + 0,15x₂ + 0,15x₃ + 0,25x₄ + 0,13x₅</p>
+        <p class="muted">Оценка S отвечает на вопрос «насколько привлекателен проект», но ещё не учитывает цену ошибки.</p>
+      </article>
+      <article class="method-card">
+        <span class="method-card__n">3</span>
+        <h3>Риск-поправка</h3>
+        <p>Вероятность деградации уже внутри S (критерий x₄). Тяжесть последствий L входит отдельным множителем — поэтому двойного счёта риска нет.</p>
+        <p class="formula">E = S · (1 − L)</p>
+        <p class="muted">Проект с потерей 60 % результата теряет в приоритете больше, чем проект с потерей 20 %.</p>
+      </article>
+      <article class="method-card">
+        <span class="method-card__n">4</span>
+        <h3>Фильтр и отбор</h3>
+        <p>Сначала отсекаются проекты с V &lt; V<sub>min</sub> (в статье V<sub>min</sub> = 5). Затем — жадный отбор по убыванию E или точное решение задачи о ранце 0/1: ΣR ≤ B, максимум ΣE.</p>
+        <p class="formula">B = 260 чел.-мес. → П3, П6, П1, П8, П10</p>
+        <p class="muted">В демонстрационном наборе жадное правило совпадает с оптимумом полного перебора (ΣE = 3,235).</p>
+      </article>
+    </div>
+
+    <details class="details">
+      <summary>Матрица парных сравнений Саати и веса</summary>
+      <div class="table-wrap">
+        <table class="ahp">
+          <thead><tr><th></th><th>K1</th><th>K2</th><th>K3</th><th>K4</th><th>K5</th><th>Вес</th></tr></thead>
+          <tbody>
+            <tr><th>K1</th><td>1,00</td><td>2,13</td><td>2,13</td><td>1,28</td><td>2,46</td><td>0,32</td></tr>
+            <tr><th>K2</th><td>0,47</td><td>1,00</td><td>1,00</td><td>0,60</td><td>1,15</td><td>0,15</td></tr>
+            <tr><th>K3</th><td>0,47</td><td>1,00</td><td>1,00</td><td>0,60</td><td>1,15</td><td>0,15</td></tr>
+            <tr><th>K4</th><td>0,78</td><td>1,67</td><td>1,67</td><td>1,00</td><td>1,92</td><td>0,25</td></tr>
+            <tr><th>K5</th><td>0,41</td><td>0,87</td><td>0,87</td><td>0,52</td><td>1,00</td><td>0,13</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="panel__note">Главный собственный вектор матрицы: 0,32 · 0,15 · 0,15 · 0,25 · 0,13. Отношение согласованности CR = 0,001 ≤ 0,10 — суждения согласованы.</p>
+    </details>
+
+    <details class="details">
+      <summary>Что означает «ловушка низкого риска»</summary>
+      <p>Без стратегического фильтра модель выдвигает вперёд проекты, которые почти не несут потерь, но и почти не создают ценности. В демонстрационном наборе это П11: ценность 4, но минимальные сроки и риск. При V<sub>min</sub> = 5 он исключается, и первое место занимает П3. Фильтр возвращает баланс между амбициозностью и надёжностью портфеля.</p>
+    </details>
+
+    <details class="details">
+      <summary>Ограничения модели</summary>
+      <p>Вероятность и тяжесть — экспертные оценки; их следует подтверждать статистикой испытаний. Жадное правило не гарантирует оптимума в общем случае — для этого в системе есть точный отбор. Веса фиксированы на квартал, а нормировка зависит от состава портфеля. Демонстрационные данные условны и не являются данными конкретного предприятия.</p>
+    </details>
+  </section>
+
+  <section id="sources" class="section shell" aria-labelledby="sources-title">
+    <div class="section__head">
+      <p class="eyebrow">03 / Международный опыт</p>
+      <h2 id="sources-title">Стандарты и открытые исходники</h2>
+      <p class="section__lead">Модель опирается на практику портфельного управления и открытые проекты. Система — самостоятельная реализация модели магистерской; код открытых проектов не копируется.</p>
+    </div>
+
+    <div class="sources-grid">
+      <div class="panel">
+        <h3>Стандарты и практика</h3>
+        <ul class="src-list">
+          <li><strong>ISO 21504:2015</strong> — guidance on portfolio management: идентификация, приоритизация, балансировка и пересмотр портфеля.</li>
+          <li><strong>PMI. The Standard for Portfolio Management</strong>, 4th ed. (2017) — связь портфеля со стратегией, управление риском и ресурсами.</li>
+          <li><strong>ISO 31000:2018</strong> — оценка риска через вероятность и последствия: основа пары p и L.</li>
+          <li><strong>IEC 62402:2019</strong> — obsolescence management: управление устареванием и деградацией на жизненном цикле.</li>
+          <li><strong>AXELOS MoP</strong> — Management of Portfolios: принципы портфельных решений.</li>
+          <li><strong>ГОСТ Р 54870—2011</strong> — требования к управлению портфелем проектов.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>GitHub: что изучено</h3>
+        <ul class="repo-list">
+          <li><a href="https://github.com/opf/openproject" target="_blank" rel="noopener">opf/openproject</a><span>18,5 тыс. ★ · открытая система управления проектами, программами и портфелями</span></li>
+          <li><a href="https://github.com/makeplane/plane" target="_blank" rel="noopener">makeplane/plane</a><span>64,5 тыс. ★ · современная открытая платформа управления проектами</span></li>
+          <li><a href="https://github.com/Leantime/leantime" target="_blank" rel="noopener">Leantime/leantime</a><span>12,2 тыс. ★ · goals-focused project management</span></li>
+          <li><a href="https://github.com/kaleidos-ventures/taiga" target="_blank" rel="noopener">kaleidos-ventures/taiga</a><span>Taiga — открытая agile-платформа для команд</span></li>
+          <li><a href="https://github.com/kanboard/kanboard" target="_blank" rel="noopener">kanboard/kanboard</a><span>10,0 тыс. ★ · kanban-управление проектами</span></li>
+          <li><a href="https://github.com/redmine/redmine" target="_blank" rel="noopener">redmine/redmine</a><span>6,1 тыс. ★ · трекер задач и проектов</span></li>
+          <li><a href="https://github.com/quatrope/scikit-criteria" target="_blank" rel="noopener">quatrope/scikit-criteria</a><span>104 ★ · MCDA: AHP, TOPSIS и другие методы</span></li>
+          <li><a href="https://github.com/PhilipGriffith/AHPy" target="_blank" rel="noopener">PhilipGriffith/AHPy</a><span>155 ★ · AHP и отношение согласованности</span></li>
+          <li><a href="https://github.com/Glitchfix/TOPSIS-Python" target="_blank" rel="noopener">Glitchfix/TOPSIS-Python</a><span>93 ★ · эталонная реализация TOPSIS</span></li>
+        </ul>
+        <p class="panel__note">Звёзды — на 22.12.2026. Из стандартов взята логика портфельного цикла и оценки риска; из открытого ПО — ориентиры по интерфейсу и составу функций (реестр, бюджет, приоритеты, сценарии).</p>
+      </div>
+    </div>
+
+    <div class="panel repo-cta">
+      <div>
+        <p class="eyebrow">Исходный код</p>
+        <h3>Система открыта на GitHub</h3>
+        <p class="panel__note">HTML, CSS и JavaScript без сборки и внешних зависимостей: можно открыть локально, развернуть на GitHub Pages или встроить в корпоративный контур.</p>
+      </div>
+      <a class="btn btn--primary" href="https://github.com/maralshamuhammedova/itproga" target="_blank" rel="noopener">maralshamuhammedova/itproga ↗</a>
+    </div>
+
+    <div class="panel">
+      <h3>Литература</h3>
+      <ol class="refs">
+        <li>Шамухаммедова М. Б., Дворников Д. В. Многокритериальная приоритизация портфеля проектов предприятия микроэлектроники с учётом риска деградации изделий. Рукопись, 2026.</li>
+        <li>Saaty T. L. The Analytic Hierarchy Process. New York: McGraw-Hill, 1980.</li>
+        <li>Hwang C. L., Yoon K. Multiple Attribute Decision Making: Methods and Applications. Berlin: Springer, 1981.</li>
+        <li>ISO 21504:2015. Project, programme and portfolio management — Guidance on portfolio management. Geneva: ISO, 2015.</li>
+        <li>ISO 31000:2018. Risk management — Guidelines. Geneva: ISO, 2018.</li>
+        <li>ГОСТ Р 54870—2011. Проектный менеджмент. Требования к управлению портфелем проектов. М.: Стандартинформ, 2011.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="shell site-footer__inner">
+    <p>© 2026 М. Б. Шамухаммедова · НИТУ МИСиС · магистерское исследование</p>
+    <p>Демонстрационные данные — условный портфель из 12 проектов (табл. 4 статьи).</p>
+    <p><a href="#top">Наверх ↑</a></p>
+  </div>
+</footer>
+
+<dialog id="projectDialog" aria-labelledby="dialogTitle">
+  <form id="projectForm" novalidate>
+    <h2 id="dialogTitle">Проект</h2>
+    <div class="dialog-grid">
+      <label>Код проекта <input id="f-code" type="text" required maxlength="8" autocomplete="off"></label>
+      <label>Ценность V <input id="f-v" type="number" required min="0" max="10" step="0.1"></label>
+      <label>Срок T, мес. <input id="f-t" type="number" required min="1" max="120" step="1"></label>
+      <label>Ресурсы R, чел.-мес. <input id="f-r" type="number" required min="1" max="1000" step="1"></label>
+      <label>Вероятность p <input id="f-p" type="number" required min="0" max="1" step="0.01"></label>
+      <label>Тяжесть L <input id="f-l" type="number" required min="0" max="1" step="0.01"></label>
+      <label>TRL <input id="f-trl" type="number" required min="1" max="9" step="1"></label>
+    </div>
+    <p class="dialog-error" id="dialogError" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <button class="btn btn--small btn--ghost" type="button" id="dialogDelete">Удалить</button>
+      <span class="dialog-spacer"></span>
+      <button class="btn btn--small btn--ghost" type="button" id="dialogCancel">Отмена</button>
+      <button class="btn btn--small btn--primary" type="submit">Сохранить</button>
+    </div>
+  </form>
+</dialog>
+
+</body>
+</html>
