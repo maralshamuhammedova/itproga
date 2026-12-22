@@ -12,7 +12,9 @@
   <meta name="theme-color" content="#0d6b62">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="fx.css">
   <script src="app.js" defer></script>
+  <script src="fx.js" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#workspace">К рабочему столу</a>
@@ -33,19 +35,29 @@
 <main id="top">
 
   <section class="hero shell" aria-labelledby="hero-title">
-    <p class="eyebrow">Магистерское исследование · НИТУ МИСиС · 38.04.05 «Бизнес-информатика»</p>
-    <h1 id="hero-title">Портфель проектов<br>предприятия микроэлектроники</h1>
-    <p class="hero__lead">Информационная система многокритериальной приоритизации с раздельным учётом <strong>вероятности</strong> деградации изделия и <strong>тяжести</strong> её последствий. От критериев — к приоритету, от приоритета — к портфелю при ограниченном бюджете.</p>
-    <div class="hero__actions">
-      <a class="btn btn--primary" href="#workspace">Открыть рабочий стол</a>
-      <a class="btn btn--ghost" href="#method">Как считается модель</a>
+    <div class="hero__top">
+      <div class="hero__copy">
+        <p class="eyebrow">Магистерское исследование · НИТУ МИСиС · 38.04.05 «Бизнес-информатика»</p>
+        <h1 id="hero-title">Портфель проектов<br>предприятия микроэлектроники</h1>
+        <p class="hero__lead">Информационная система многокритериальной приоритизации с раздельным учётом <strong>вероятности</strong> деградации изделия и <strong>тяжести</strong> её последствий. От критериев — к приоритету, от приоритета — к портфелю при ограниченном бюджете.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="#workspace">Открыть рабочий стол</a>
+          <a class="btn btn--ghost" href="#method">Как считается модель</a>
+        </div>
+      </div>
+      <div class="hero__stage" id="heroStage">
+        <canvas id="lattice3d" aria-hidden="true"></canvas>
+        <ul class="hero__hud" aria-hidden="true"><li>12 узлов</li><li>E = S·(1−L)</li><li>CR 0,001</li></ul>
+        <p class="hero__hint">Кристаллическая решётка портфеля · потяните, чтобы вращать</p>
+      </div>
     </div>
     <dl class="hero__facts" aria-label="Параметры демонстрационного расчёта">
-      <div><dt>Проектов в портфеле</dt><dd>12</dd></div>
+      <div><dt>Проектов в реестре</dt><dd>12</dd></div>
       <div><dt>Критериев оценки</dt><dd>5</dd></div>
       <div><dt>Бюджет портфеля</dt><dd>260 <small>чел.-мес.</small></dd></div>
       <div><dt>Согласованность AHP</dt><dd>CR 0,001</dd></div>
     </dl>
+    <div class="ticker" aria-hidden="true"><div class="ticker__track"><span><b>S</b> = Σ wₖxₖ</span><span><b>E</b> = S · (1 − L)</span><span><b>x₄</b> = 1 − p</span><span><b>x₂</b> = 1 − (T − 6)/30</span><span><b>x₃</b> = 1 − (R − 20)/90</span><span><b>CR</b> = 0,001 ≤ 0,10</span><span><b>V</b> ≥ V<sub>min</sub></span><span><b>ΣR</b> ≤ B</span><span>ISO 21504:2015</span><span>ISO 31000:2018</span><span>IEC 62402:2019</span><span>PMI · MoP · ГОСТ Р 54870</span><span><b>S</b> = Σ wₖxₖ</span><span><b>E</b> = S · (1 − L)</span><span><b>x₄</b> = 1 − p</span><span><b>x₂</b> = 1 − (T − 6)/30</span><span><b>x₃</b> = 1 − (R − 20)/90</span><span><b>CR</b> = 0,001 ≤ 0,10</span><span><b>V</b> ≥ V<sub>min</sub></span><span><b>ΣR</b> ≤ B</span><span>ISO 21504:2015</span><span>ISO 31000:2018</span><span>IEC 62402:2019</span><span>PMI · MoP · ГОСТ Р 54870</span></div></div>
   </section>
 
   <section class="shell band" aria-label="Как устроена система">
@@ -190,6 +202,22 @@
       <p class="panel__note">Горизонталь — вероятность деградации p, вертикаль — тяжесть последствий L. Размер круга — потребность в ресурсах R. Зелёные — проекты в портфеле.</p>
       <div class="risk-map" id="riskMap" role="img" aria-label="Диаграмма рассеяния проектов по вероятности и тяжести деградации"></div>
     </section>
+
+    <section class="panel panel--lab" aria-labelledby="lab-title">
+      <p class="eyebrow">3D-лаборатория</p>
+      <h3 id="lab-title">Куб риска: p → L → E</h3>
+      <p class="panel__note">Каждый шар — проект. По оси X — вероятность деградации p, по оси Y — тяжесть последствий L, по оси Z — итоговый приоритет E. Цвет — вхождение в портфель, размер — ресурсы R. Потяните сцену — она вращается.</p>
+      <div class="lab-grid">
+        <div class="lab-stage"><canvas id="riskCube" aria-hidden="true"></canvas></div>
+        <ul class="lab-legend">
+          <li><span class="lab-swatch lab-swatch--in"></span>в портфеле</li>
+          <li><span class="lab-swatch lab-swatch--out"></span>резерв / отсеян</li>
+          <li><b>Орбита</b> — угол обзора; <b>размер</b> — ресурсы R.</li>
+          <li>Оси: <b>p</b> — вероятность, <b>L</b> — тяжесть, <b>E</b> — приоритет.</li>
+        </ul>
+      </div>
+    </section>
+
   </section>
 
   <section id="account" class="section shell" aria-labelledby="account-title">

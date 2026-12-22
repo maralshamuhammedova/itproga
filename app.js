@@ -332,6 +332,8 @@
 
   function renderAll() {
     const ev = evaluate(state);
+    window.itprogaLast = { scored: ev.scored.map(function (p) { return { code: p.code, v: p.v, t: p.t, r: p.r, p: p.p, l: p.l, trl: p.trl, S: p.S, E: p.E }; }), chosen: Array.from(ev.chosen), vmin: state.vmin };
+    try { window.dispatchEvent(new CustomEvent('itproga:rendered')); } catch (e) {}
     renderWeights(ev);
     renderKpis(ev);
     renderTable(ev);
